@@ -2,27 +2,29 @@
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE)
 
-GoPHP 是一个**用 Go 从零实现的 PHP 解释器**（兼容目标 PHP 7.4）。它不依赖
-PHP-FPM 或 Zend Engine：自带词法分析器、Pratt 语法分析器、AST 求值器、
-内置 HTTP 服务器和常用 PHP 扩展，编译出来就是一个二进制文件。
+GoPHP 是使用 Go 语言独立实现的 PHP 解释器，兼容目标为 PHP 7.4。项目不依赖
+PHP-FPM 或 Zend Engine，内置词法分析器、Pratt 语法分析器、AST 求值器、HTTP
+服务器及常用扩展，编译产物为单一可执行文件。
 
-> GoPHP 与 The PHP Group 无关联，不包含任何 PHP / Zend Engine 源码。
-> "PHP" 是 The PHP Group 的商标。
+> GoPHP 为独立实现，与 The PHP Group 无关联，亦未包含 PHP 或 Zend Engine
+> 的任何源码。"PHP" 为 The PHP Group 的商标。
 
-## 它能跑什么
+## 兼容性验证
 
-开发期间用真实 PHP 应用做过验证（含数据库、路由重写、会话、文件上传）：
+以下应用已在开发环境中完成运行验证，覆盖数据库访问、URL 重写、会话管理与
+文件上传等场景：
 
 - WordPress 5.x（含 `/wp-json/` REST 重写）
 - Laravel / Lumen（Blade 模板、Eloquent、登录与 JWT）
 - MediaWiki 1.35 / 1.39（安装器与扩展）
 - BookStack、Koel、Adminer、h2cms 等
 
-这些第三方应用**不在本仓库中**，请自行下载后放到 web root（`./www/`）。
+上述应用均为第三方项目，**不包含在本仓库中**。运行时需将其部署至 Web 根目录
+（`./www/`）。
 
 ## 主要特性
 
-- 手写 Lexer + Parser，支持 HTML/PHP 混排、命名空间、trait、接口、
+- 自研 Lexer 与 Pratt Parser，支持 HTML/PHP 混排、命名空间、trait、接口、
   生成器、闭包与引用、异常、魔术方法
 - 近 900 个内置函数注册项，覆盖 Core/standard、pcre、mbstring、openssl、
   curl、hash、filter、ctype、json、xml/dom、zip、exif、intl、APCu、
@@ -30,13 +32,13 @@ PHP-FPM 或 Zend Engine：自带词法分析器、Pratt 语法分析器、AST �
 - 内置 HTTP 服务器：front-controller fallback、WordPress REST 重写、
   文件上传、Cookie/Session、`php://input`、HTTP 响应头
 - CLI 执行、交互式 REPL、`php.ini` 配置、AST 缓存、pprof 端点
-- 纯 Go、单二进制、无 CGO 依赖
+- 纯 Go 实现，单一二进制，无 CGO 依赖
 
 ## 快速开始
 
-不想自己编译？[Releases](https://github.com/tang30000/gophp/releases) 提供
-Windows / Linux 的 amd64、arm64 预编译二进制，下载后可用随附的 `SHA256SUMS.txt`
-校验：
+[Releases](https://github.com/tang30000/gophp/releases) 提供 Windows 与 Linux
+平台的 amd64、arm64 预编译二进制。建议下载后使用随附的 `SHA256SUMS.txt`
+校验文件完整性：
 
 ```sh
 # Windows
@@ -47,51 +49,51 @@ chmod +x gophp-linux-amd64
 ./gophp-linux-amd64 version
 ```
 
-从源码构建（需要 Go 1.24+）：
+从源码构建（要求 Go 1.24 及以上）：
 
 ```sh
 git clone https://github.com/tang30000/gophp.git
 cd gophp
-go build -o gophp ./cmd/gophp      # 或: make build
+go build -o gophp ./cmd/gophp      # 等价命令：make build
 ```
 
-执行 PHP 文件：
+执行 PHP 脚本：
 
 ```sh
 echo '<?php echo "Hello from GoPHP\n";' > hello.php
 ./gophp hello.php
 ```
 
-交互式 REPL（不带参数启动）：
+交互式 REPL（无参数启动）：
 
 ```sh
 ./gophp
 ```
 
-启动内置 HTTP 服务器。web root 是**当前目录下的 `www/`**，首次启动会自动
-创建 `gophp_system/` 和 `gophp_system/config/php.ini`：
+启动内置 HTTP 服务器。Web 根目录为**当前目录下的 `www/`**；首次启动将自动
+创建 `gophp_system/` 及 `gophp_system/config/php.ini`：
 
 ```sh
 mkdir -p www
 echo "<?php echo 'Hello from GoPHP';" > www/index.php
 ./gophp -S localhost:8080
-# 打开 http://localhost:8080/
+# 访问 http://localhost:8080/
 ```
 
-其他用法：
+其他命令：
 
 ```sh
 ./gophp version                          # 版本信息
 ./gophp -d display_errors=On script.php  # 覆盖 php.ini 配置
 ```
 
-服务器模式下 pprof 端点运行在 `http://localhost:6060/debug/pprof/`。
+服务器模式下，pprof 端点监听 `http://localhost:6060/debug/pprof/`。
 
 ## 基本用法
 
 ### 命令行脚本
 
-新建 `demo.php`：
+以下示例保存为 `demo.php`：
 
 ```php
 <?php
@@ -119,7 +121,7 @@ echo "count=", count($nums), " json=", json_encode($nums), "\n";
 ./gophp demo.php
 ```
 
-输出：
+执行结果：
 
 ```text
 Hello, world!
@@ -129,7 +131,7 @@ Hello, world!
 count=3 json=[1,2,3]
 ```
 
-HTML 与 PHP 可以混排，`<?php ... ?>` 之外的内容原样输出：
+支持 HTML 与 PHP 混排，`<?php ... ?>` 标记之外的内容将原样输出：
 
 ```php
 <h1><?php echo $title; ?></h1>
@@ -137,7 +139,7 @@ HTML 与 PHP 可以混排，`<?php ... ?>` 之外的内容原样输出：
 
 ### Web 请求
 
-把 `www/index.php` 写成：
+将 `www/index.php` 内容替换为：
 
 ```php
 <?php
@@ -150,18 +152,22 @@ echo json_encode([
 ]);
 ```
 
-启动后访问：
+启动服务器并发送请求：
 
 ```sh
 ./gophp -S localhost:8080
 curl "http://localhost:8080/?name=tang"
 ```
 
-返回类似 `{"method":"GET","name":"tang","query":"name=tang","time":"..."}`。
+响应示例：
 
-可用超全局变量：`$_GET`、`$_POST`、`$_SERVER`、`$_COOKIE`、`$_FILES`、
-`$_SESSION`（`session_start()` 之后）、`$GLOBALS`；原始请求体用
-`file_get_contents("php://input")` 读取，`header()` 设置的响应头会传回客户端。
+```json
+{"method":"GET","name":"tang","query":"name=tang","time":"..."}
+```
+
+支持的超全局变量包括 `$_GET`、`$_POST`、`$_SERVER`、`$_COOKIE`、`$_FILES`、
+`$_SESSION`（调用 `session_start()` 后可用）与 `$GLOBALS`。原始请求体可通过
+`file_get_contents("php://input")` 读取；`header()` 设置的响应头将返回客户端。
 
 ### 数据库
 
@@ -173,19 +179,19 @@ foreach ($pdo->query("SELECT id, name FROM users") as $row) {
 }
 ```
 
-也可以改用 `mysqli`（`new mysqli(...)` / `mysqli_query`）。连接信息按实际环境修改；
-连接池大小、空闲连接与超时在首次启动生成的 `gophp_system/config/php.ini` 的
-`[pdo]` / `[mysqli]` 段配置。
+也可使用 `mysqli` 扩展（`new mysqli(...)` / `mysqli_query`）。连接参数需按实际
+环境调整；连接池容量、空闲连接数与超时由首次启动生成的
+`gophp_system/config/php.ini` 中 `[pdo]` / `[mysqli]` 段配置。
 
 ### 常用命令
 
-| 命令 | 作用 |
+| 命令 | 说明 |
 |---|---|
-| `gophp script.php` | 执行 PHP 文件 |
-| `gophp`（无参数） | 交互式 REPL |
-| `gophp -S addr:port` | 启动内置 HTTP 服务器（web root 为 `./www/`） |
-| `gophp -d key=value ...` | 覆盖 php.ini 配置，可重复 |
-| `gophp version` | 版本信息 |
+| `gophp script.php` | 执行 PHP 脚本 |
+| `gophp`（无参数） | 启动交互式 REPL |
+| `gophp -S addr:port` | 启动内置 HTTP 服务器（Web 根目录为 `./www/`） |
+| `gophp -d key=value ...` | 覆盖 php.ini 配置项，可重复指定 |
+| `gophp version` | 输出版本信息 |
 
 ## 目录结构
 
@@ -201,30 +207,30 @@ foreach ($pdo->query("SELECT id, name FROM users") as $row) {
 ## 测试
 
 ```sh
-go test ./...      # 或: make test
+go test ./...      # 等价命令：make test
 ```
 
-## 兼容性边界
+## 兼容性说明
 
-GoPHP 实现的是 PHP 7.4 的一个**实用子集**，不是 100% 兼容 PHP 官方行为：
-部分 PHP 8 语法、少数扩展的边缘行为可能缺失或有差异。目标是让真实应用
-能跑起来，而不是逐条通过 PHP 官方测试套件。遇到不兼容，欢迎用真实应用的
-最小复现提交 issue。
+GoPHP 实现 PHP 7.4 的**实用子集**，并非对 PHP 官方行为的完整复刻：部分 PHP 8
+语法及少数扩展的边界行为可能存在缺失或差异。项目目标为支撑真实应用运行，而非
+逐条通过 PHP 官方测试套件。如遇不兼容行为，请提供基于真实应用的最小复现并
+提交 Issue。
 
-## 贡献
+## 参与贡献
 
-见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+贡献流程与规范参见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 许可证
 
 **AGPL-3.0-only** — Copyright (C) 2026 tang30000，详见 [LICENSE](LICENSE)
 与 [NOTICE](NOTICE)。
 
-- 个人使用、研究、教育、评估：免费，无需额外许可。
-- 商用 / 网络服务：需遵守 AGPL 第 13 节，向使用者提供对应源码。
-- 若需在闭源商业产品中使用，或无法遵守 AGPL，请联系
+- 个人使用、研究、教育与评估：免费，无需另行授权。
+- 商业使用及网络服务：须遵守 AGPL 第 13 条，向使用者提供相应源码。
+- 如需在闭源商业产品中使用，或无法遵守 AGPL 条款，请联系
   `tang30000@163.com` 获取替代授权。
 
-社区版始终保持 AGPL-3.0-only；贡献者再授权条款见
-[CONTRIBUTING.md](CONTRIBUTING.md)，因此替代授权可覆盖整个代码库。
-第三方 Go 模块的许可证见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+社区版本始终以 AGPL-3.0-only 发布。贡献者再授权条款参见
+[CONTRIBUTING.md](CONTRIBUTING.md)，替代授权因此可覆盖完整代码库。
+第三方 Go 模块的许可证参见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
