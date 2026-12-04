@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: true
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build binaries
+        env:
+          CGO_ENABLED: '0'
+          GIT_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          LDFLAGS="-s -w -X github.com/tang30000/gophp/pkg/config.GitCommit=${GIT_COMMIT:0:7} -X github.com/tang30000/gophp/pkg/config.BuildTime=${BUILD_TIME}"
+          mkdir -p dist
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o dist/gophp-windows-amd64.exe ./cmd/gophp
+          GOOS=windows GOARCH=arm64 go build -trimpath -ldflags "$LDFLAGS" -o dist/gophp-windows-arm64.exe ./cmd/gophp
+          GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o dist/gophp-linux-amd64 ./cmd/gophp
+          GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags "$LDFLAGS" -o dist/gophp-linux-arm64 ./cmd/gophp
+
+      - name: Package licenses, notes and checksums
+        run: |
+          set -euo pipefail
+          cp LICENSE NOTICE THIRD-PARTY-NOTICES.md dist/
+          cp release/README-DIST.txt dist/
+          cp release/licenses/*.txt dist/
+          cd dist
+          sha256sum gophp-windows-amd64.exe gophp-windows-arm64.exe gophp-linux-amd64 gophp-linux-arm64 > SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "${{ github.ref_name }}" dist/* \
+            --title "GoPHP ${{ github.ref_name }}" \
+            --generate-notes

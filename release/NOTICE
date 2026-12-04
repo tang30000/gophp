@@ -1,0 +1,43 @@
+GoPHP - A PHP interpreter written in Go
+Copyright (C) 2026 tang30000
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License, version 3 of
+the License, as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+SPDX-License-Identifier: AGPL-3.0-only
+
+--------------------------------------------------------------------------
+Alternative licensing
+--------------------------------------------------------------------------
+If your intended use is not compatible with AGPL-3.0-only (for example,
+embedding GoPHP into a closed-source product or offering it as part of a
+proprietary service without complying with Section 13), please contact the
+copyright holder to request an alternative license:
+
+    tang30000 <tang30000@163.com>
+
+Personal use, research, education and evaluation are free of charge and
+require no separate permission.
+
+Contributions are accepted under a relicensing grant (see CONTRIBUTING.md),
+so an alternative license can cover the entire codebase. The community
+edition of GoPHP will always remain AGPL-3.0-only.
+
+--------------------------------------------------------------------------
+Trademarks / affiliation
+--------------------------------------------------------------------------
+GoPHP is an independent implementation written from scratch. It contains
+no source code from PHP or the Zend Engine. It is not affiliated with,
+endorsed by, or sponsored by The PHP Group. "PHP" is a trademark of
+The PHP Group.
+
+Third-party Go module licenses are listed in THIRD-PARTY-NOTICES.md.

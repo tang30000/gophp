@@ -1,0 +1,4 @@
+19aaf8e1bfaa7b059a7148231c7a309e13720f7f8ddc875a589833a4420e4c57  gophp-windows-amd64.exe
+5f2481e3f42c0bdcf0a4a6f99782f4defe597f8fe4de1d138c3453b3e709eaac  gophp-windows-arm64.exe
+86ed4bce7cef06c6e4ac939ca241e08aeaea87df6e940d02e42cbf47d40f053e  gophp-linux-amd64
+da6817246bbdb4cddb9a52ffb65d216e2417a9028da0318b613b17efeec7fc60  gophp-linux-arm64

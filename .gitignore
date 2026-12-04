@@ -1,0 +1,43 @@
+# Ignore everything
+*
+
+# Only track Go source files and directories
+!.gitignore
+!go.mod
+!go.sum
+!cmd/
+!cmd/**
+!pkg/
+!pkg/**
+
+# Project license and build metadata
+!LICENSE
+!NOTICE
+!README.md
+!CONTRIBUTING.md
+!THIRD-PARTY-NOTICES.md
+!Makefile
+!.github/
+!.github/**
+
+# But still ignore binaries in tracked dirs
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Never track backup / scratch files (some were historically committed)
+*.bak
+*.new
+*.tmp
+*.orig
+*.rej
+*.swp
+
+# Release directory: notes / checksums / licenses are tracked;
+# binaries are uploaded to GitHub Releases instead of being committed.
+!release/
+!release/**
+release/gophp-*
