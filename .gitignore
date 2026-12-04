@@ -41,3 +41,7 @@
 !release/
 !release/**
 release/gophp-*
+
+# Logo and static assets
+!assets/
+!assets/**

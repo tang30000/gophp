@@ -1,5 +1,9 @@
 # GoPHP
 
+<p align="center">
+  <img src="assets/gophp-logo.jpg" alt="GoPHP Logo" width="280">
+</p>
+
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE)
 
 GoPHP 是使用 Go 语言独立实现的 PHP 解释器，兼容目标为 PHP 7.4。项目不依赖
